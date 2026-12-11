@@ -224,7 +224,8 @@ def init_graph(P_net):
         elif(P_layer["type"] == "kRRG"):
             g = ig.Graph.K_Regular(n = N, k = P_layer["k"])
         elif(P_layer["type"] == "BA"):
-            g = ig.Graph.Barabasi(n = N, m =  P_layer["m"])
+            #m: number of outgoing edges generated for each vertex
+            g = ig.Graph.Barabasi(n = N, m =  P_layer["k"])
         elif(P_layer["type"] == "2islands"):
 
             p = P_layer["p"]
