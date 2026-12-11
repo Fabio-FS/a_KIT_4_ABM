@@ -783,7 +783,6 @@ def init_upw_dow(P_dyn, G,global_var):
         behavior = np.array(global_var.behavior)
 
         for eq_step in range(equil_steps):
-
             probability = global_var.functions.calc_protection_probability(behavior, N_infected, global_var,
                                                       a_B = a_B, a_Ni = a_Ni, mu = mu,
                                                       theta = Ni_thr, Bi_thr = Bi_thr, BG_thr = BG_thr)
@@ -791,7 +790,6 @@ def init_upw_dow(P_dyn, G,global_var):
 
         global_var.behavior = behavior
         global_var.beta = beta
-    global_var.beta_override = beta
 
     if "UPW" in P_dyn["func"]:
         IRF_direction = "UPW"
