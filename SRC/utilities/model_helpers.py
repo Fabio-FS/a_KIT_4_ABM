@@ -80,6 +80,7 @@ def update_beta(probability, N_infected, max_behavior, beta0, N_nodes):
     #agents will stop protecting if no one is infected
     #this is an assumption/approximation that doesn't change any interesting predictions but speeds up simulations dramatically
     beta = (1-max_behavior*behavior) * beta0
+    beta[~behavior] = beta0
 
     return behavior, beta
 
