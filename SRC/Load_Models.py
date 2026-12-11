@@ -7,10 +7,8 @@ folder_path = os.path.join(local_path, 'models') # Construct the folder_path by 
 file_names = [f[:-3] for f in os.listdir(folder_path) if f.endswith('.py')] # Get a list of all files in the folder
 
 
-
 update_fct_dict = {}
 init_fct_dict = {}
-
 
 
 # Import each module dynamically
@@ -22,3 +20,4 @@ for module_name in file_names:
         module.init_model(update_fct_dict, init_fct_dict)
         #init_model manipulates both dictionaries
         #and connects keys to actual functions, defined in subfolder models/
+
