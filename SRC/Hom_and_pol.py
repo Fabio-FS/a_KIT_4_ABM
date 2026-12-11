@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[ ]:
-# meaningless change to test git2
-
 import numpy as np
 import igraph as ig
 import random as rn
@@ -44,17 +41,21 @@ def polarization(B):
 #     
 
 def calc_homophily(g, attribute = "behavior_status", recenter_flag = False, quantity_scaling = 1, is_category = 0):    # function called by the save_homophily function in Save_Functions.py
-    #category is an integer misused as a boolean.
+    # is_category is an integer misused as a boolean.
     #   It describes if homophily should be evaluated in terms of metric distance or categories
 
-    #quantity_scaling is a scaling factor for the quantity
+    # quantity_scaling is a scaling factor for the quantity
 
-    #flag describes if the homophily value should be recentered.
+    # recenter_flag describes if the homophily value should be recentered.
     #   When all nodes have the same value, no amount of rewiring can change the homophily.
-    #   Depending on the usecase, this might be desirable to interpret as "no homophily (above expected)"
+    #   Depending on the usecase, this might be desirable to interpret as "0 homophily (above expected)"
     #   If every node but one has the same value. With the odd one being isolate, this would be a higher homophily than was expected just based on the feature vector.
 
-    A = np.array(g.get_adjacency().data)
+    if type(g) == ig.Graph:
+        A = np.array(g.get_adjacency().data)
+    elif type(g) == np.ndarray:
+        A = g
+    
     if type(attribute) == np.ndarray:
         B = attribute
     else:
@@ -63,9 +64,9 @@ def calc_homophily(g, attribute = "behavior_status", recenter_flag = False, quan
     hom_n_rc = [homophily_non_recentered,cat_homophily_non_recentered][is_category]
     rc_H = [recenter_H,cat_recenter_H][is_category]
 
-    H = hom_n_rc(B,A, quantity_scaling = quantity_scaling)                    
+    H = hom_n_rc(B,A, quantity_scaling = quantity_scaling)                  
     if recenter_flag == True :                            # when I call the function with flag = 1, I want to calculate the homophily and recenter it.
-        H = H + rc_H(B,A, quantity_scaling = quantity_scaling)
+        H = H + rc_H(B,A, quantity_scaling = quantity_scaling) 
     else:                            # when I call the function with flag = 2, I want to calculate the homophily without recentering it.
         H = H    
     return H
