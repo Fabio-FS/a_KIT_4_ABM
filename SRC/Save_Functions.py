@@ -169,11 +169,13 @@ def calc_mean(G,P_rec, global_var = None):
     return float(np.mean(G[P_rec["layer"]].vs[P_rec["attribute"]]))
 
 def calc_mean_subgroup(G,P_rec,global_var = None):
-    
     if P_rec.get("source",None) == "global_var":
         subgroup_idcs = np.where(    np.array(getattr(global_var, P_rec["attribute_subgroup_1"]))    ==     P_rec["attribute_subgroup_1_value"])[0]
-        with np.errstate(invalid="ignore"):
-            return float(np.mean(getattr(global_var,P_rec["attribute"])[subgroup_idcs]))
+        if subgroup_idcs.shape[0] == 0:
+            return np.nan
+        #with np.errstate(invalid="ignore"):
+        #    return float(np.mean(    getattr(global_var,P_rec["attribute"]) [subgroup_idcs]    ))
+        return float(np.mean(    getattr(global_var,P_rec["attribute"]) [subgroup_idcs]    ))
         
     subgroup_idcs = np.where(    np.array(G[P_rec["layer"]].vs[P_rec["attribute_subgroup_1"]])    ==     P_rec["attribute_subgroup_1_value"])[0]
     with np.errstate(invalid="ignore"):
@@ -213,7 +215,7 @@ def calc_frac(G,P_rec, global_var = None):
     return float(   np.mean(np.array(G[P_rec["layer"]].vs[P_rec["attribute"]])   ==   P_rec["attribute_value"])   )
     #RES = float(np.sum(np.array(G[P_rec["layer"]].vs[P_rec["attribute"]]) == P_rec["attribute_value"])/len(G[P_rec["layer"]].vs[P_rec["attribute"]]))
     #return RES
-
+"""
 def calc_frac_subgroup(G, P_rec, global_var = None):
     
     if P_rec.get("source",None) == "global_var":
@@ -231,7 +233,7 @@ def calc_frac_subgroup(G, P_rec, global_var = None):
                 all_conditions_applied = True
 
         if len(subgroup_index) == 0:
-            return 0
+            return np.nan
         
         subgroup_size = len(subgroup_index)/G[P_rec["layer"]].vcount()
 
@@ -256,18 +258,69 @@ def calc_frac_subgroup(G, P_rec, global_var = None):
         condition_idx += 1
 
     if len(subgroup_index) == 0:
-        return 0
+        return np.nan
     
     subgroup_size = len(subgroup_index)/G[P_rec["layer"]].vcount()
     
     return float( np.mean(np.array(G[P_rec["layer"]].vs[subgroup_index][P_rec["attribute"]])   ==   P_rec["attribute_value"]) * subgroup_size  )
+"""
+def calc_frac_subgroup(G,P_rec, global_var = None):
+    """
+    P_rec has the following attributes:
+
+        attribute                       what to measure, e.g. "behavior"
+        attribute_value                 what value should measure be in order to count towards fraction, e.g. "1"
+        attribute_subgroup_{n}          attribute by which to filter, e.g. "personality",   n is an index (several filters are possible; n starts with 1)
+        attribute_subgroup_{n}_value    filter value, e.g. "angry"
+
+    """
+
+    attribute_vector = getattr( global_var, P_rec["attribute"])
+
+    all_conditions_applied = False
+    subgroup_index = np.arange(attribute_vector.shape[0])
+
+    normalize_by_groupsize = P_rec.get("normalize_by_groupsize",False)
+
+    next_condition_idx = 1
+
+    while not all_conditions_applied:
+        try:
+            indcs_next_condition = np.where( getattr(global_var, P_rec[f"attribute_subgroup_{next_condition_idx}"]) == P_rec[f"attribute_subgroup_{next_condition_idx}_value"] )[0]
+            subgroup_index = np.intersect1d(subgroup_index, indcs_next_condition )
+            next_condition_idx += 1              
+        except:
+            all_conditions_applied = True
+
+    if len(subgroup_index) == 0:
+        return np.nan
+
+    if not normalize_by_groupsize:
+        # fraction of subgroup-agents in relation to subgroup size
+
+        return float( np.mean (attribute_vector[subgroup_index] ==  P_rec["attribute_value"]) )
+        #                   |vector of attribute|              ==  |value we're looking for|
+        #                                         [subgroup]
+        #             |------- fraction of nodes with correct value (within subgroup) -----|
+
+    #else: normalizing by groupsize   ->   fraction of subgroup-agents in relation to population size
+    subgroup_size = len(subgroup_index)/attribute_vector.shape[0]
+
+    return float( np.mean (attribute_vector[subgroup_index] ==  P_rec["attribute_value"])  * subgroup_size  )
+    #                   |vector of attribute|              ==  |value we're looking for|
+    #                                         [subgroup]
+    #             |------- fraction of nodes with correct value (within subgroup) -----|  | times groupsize|
 
 def calc_homophily_wrapper(G,P_rec, global_var = None):
     RES = float(calc_homophily(G[P_rec["layer"]], P_rec["attribute"], recenter_flag = P_rec["recenter_flag"], quantity_scaling = P_rec["quantity_scaling"], is_category = P_rec["is_category"]))
     return RES
 
+
 def calc_homophily_recentered_wrapper(G,P_rec, global_var = None):
+    
     if P_rec.get("source",None) == "global_var":
+        if P_rec.get("adjacency_source",None) == "global_var":
+            return calc_homophily(global_var.adjacency, getattr(global_var,P_rec["attribute"]), recenter_flag= 1, quantity_scaling = P_rec["quantity_scaling"], is_category = P_rec["is_category"])
         return calc_homophily(G[P_rec["layer"]], getattr(global_var,P_rec["attribute"]), recenter_flag= 1, quantity_scaling = P_rec["quantity_scaling"], is_category = P_rec["is_category"])
     RES = float(calc_homophily(G[P_rec["layer"]], P_rec["attribute"], recenter_flag = 1, quantity_scaling = P_rec["quantity_scaling"], is_category = P_rec["is_category"]))
     return RES
