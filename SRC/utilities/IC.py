@@ -19,7 +19,7 @@ def set_disease_initial_condition(IC, attribute, g):
         if IC["N_pat_zero"] != 1:
             print("\n")
             print("WARNING: Will always initialize with exactly 1 patient zero when type is central_geometric.")
-            print("(Even though N_pat_zero is set to"+str(IC["N_pat_zero"])+")")
+            print(f"(Even though N_pat_zero is set to {IC["N_pat_zero"]})")
             print("\n")
         g.vs[attribute]=1
         # select N_pat_zero nodes at random and set them to 2:
